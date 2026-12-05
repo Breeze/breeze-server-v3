@@ -65,6 +65,7 @@ export default defineConfig({
             { text: 'Security', link: '/guide/security' },
             { text: 'Metadata', link: '/guide/metadata' },
             { text: 'Error handling', link: '/guide/error-handling' },
+            { text: 'AI assistants', link: '/guide/ai-assistants' },
           ],
         },
         {

@@ -121,3 +121,4 @@ The first returns a JSON metadata document; the second, one customer.
 - [Security](security.md) — the query and the change-set both arrive from a browser
 - [Metadata](metadata.md) — what is in the document and how to change it
 - [Error handling](error-handling.md) — returning validation and concurrency errors a client understands
+- [AI assistants](ai-assistants.md) — give your coding assistant these docs, not its memories of older Breeze servers
