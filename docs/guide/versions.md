@@ -6,7 +6,7 @@ were released together, but their version numbers are not the same.
 | | Current | Previous |
 |---|---|---|
 | **.NET server** — NuGet [`Breeze.*`](https://www.nuget.org/packages/Breeze.AspNetCore.NetCore/), five packages | **8.x** (8.0.3) | 7.x (7.5.2) |
-| **JavaScript client** — npm [`breeze-client`](https://www.npmjs.com/package/breeze-client) | **3.x** (3.0.1) | 2.x (2.2.2) |
+| **JavaScript client** — npm [`breeze-client`](https://www.npmjs.com/package/breeze-client) | **3.x** (3.0.2) | 2.x (2.2.2) |
 | **.NET versions** the server targets | .NET 8, 9 and 10 | .NET 5 to 10 |
 | **Source** | [breeze-server-v3](https://github.com/Breeze/breeze-server-v3), [breeze-client-v3](https://github.com/Breeze/breeze-client-v3) | [breeze.server.net](https://github.com/Breeze/breeze.server.net), [breeze-client](https://github.com/Breeze/breeze-client) |
 | **Documentation** | [Server](/) (this site), [client](https://breeze.github.io/breeze-client-v3/) | [Server 7.x](https://breeze.github.io/doc-net/?v2), [client 2.x](https://breeze.github.io/doc-js/?v2) |
