@@ -140,7 +140,7 @@ namespace Breeze.Persistence.EFCore {
       var conn = GetDbConnection();
       if (conn == null) return null!; // unreachable: EF's GetDbConnection() never returns null
       EntityTransaction = DbContext.Database.BeginTransaction(isolationLevel);
-      return EntityTransaction.GetDbTransaction();
+      return new EFTransactionWrapper(EntityTransaction, () => EntityTransaction = null);
     }
 
     /// <summary> Override BeginTransactionAsync and keep the transaction in the Entitytransaction property </summary>
@@ -148,7 +148,7 @@ namespace Breeze.Persistence.EFCore {
       var conn = GetDbConnection();
       if (conn == null) return null!; // unreachable: EF's GetDbConnection() never returns null
       EntityTransaction = await DbContext.Database.BeginTransactionAsync(isolationLevel, cancellationToken);
-      return EntityTransaction.GetDbTransaction();
+      return new EFTransactionWrapper(EntityTransaction, () => EntityTransaction = null);
     }
 
     #region Base implementation overrides

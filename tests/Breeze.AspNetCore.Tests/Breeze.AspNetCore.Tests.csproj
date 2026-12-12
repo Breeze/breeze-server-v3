@@ -2,12 +2,15 @@
 
   <PropertyGroup>
     <!-- Server-side tests of the query filters and the EF Core metadata, in-process: an ASP.NET Core TestServer over the EF
-         Core in-memory provider. No database, no client. The client suite in breeze-client-v3
+         Core in-memory provider (SQLite, in memory, where transactions matter). No database, no client. The client suite in breeze-client-v3
          still covers the wire format end to end against tests/Test.AspNetCore.EFCore. -->
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <IsPackable>false</IsPackable>
+    <!-- Breeze doesn't look for entity types in assemblies whose product is "Breeze.AspNetCore...",
+         the default here, and a save has to find them. -->
+    <Product>Server tests</Product>
     <IsTestProject>true</IsTestProject>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
   </PropertyGroup>
@@ -23,6 +26,7 @@
     <PackageReference Include="Microsoft.AspNetCore.TestHost" Version="10.0.*" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="10.0.*" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.*" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.*" />
   </ItemGroup>
 
   <!-- Against the code in this repo, not the published packages. -->

@@ -122,8 +122,8 @@ Core `TestServer` over the EF Core in-memory provider, no database):
 
 - **The query hooks before any persistence manager.** `EntityQuery`'s hooks are process-wide
   statics, and the shared test host creates persistence managers on every Metadata request, so
-  whether a test sees the hooks installed depends on what ran before it. This project never
-  creates a persistence manager, and resets the hooks where a test needs a fresh process. Tests
+  whether a test sees the hooks installed depends on what ran before it. This project
+  resets the hooks where a test needs a fresh process. Tests
   run one at a time (`DisableTestParallelization`) for that reason.
 - **How the query filters' limits combine across scopes** (global, controller, action; sync and
   async). Every query in those tests carries a `where`: the nearest filter answers only if the
@@ -133,5 +133,9 @@ Core `TestServer` over the EF Core in-memory provider, no database):
 It also holds `MetadataTests`: the validators the EF Core metadata builder publishes (`required`
 with and without `allowEmptyStrings`), built with `MetadataBuilder` and serialized as
 `EFPersistenceManager` does, again without creating a persistence manager.
+
+And `DbTransactionTests`: the `DbContext` can be used after a save with
+`TransactionType.DbTransaction`. These do create persistence managers, over an in-memory SQLite
+database, since the EF Core in-memory provider has no transactions.
 
 `dotnet test tests/Breeze.AspNetCore.Tests`.
