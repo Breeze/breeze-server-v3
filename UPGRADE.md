@@ -293,3 +293,23 @@ this by overriding `BuildJsonMetadata` to add `allowEmptyStrings`, the override 
 `MetaDataProperty.AddValidators` has a new overload taking the property's `MemberInfo`, and
 `RequiredMetaValidator` is the `required` validator with that option. The NHibernate builder is
 unchanged.
+
+## 8. After 8.0.2 (unreleased)
+
+### The context can be used after a save with `TransactionType.DbTransaction`
+
+**Fixed** ([#6](https://github.com/Breeze/breeze-server-v3/issues/6)). `EFPersistenceManager` started
+an EF Core transaction for such a save, but committed (or rolled back) the `DbTransaction`
+underneath it, so EF Core went on treating the finished transaction as the current one. The save was
+committed correctly, but a second save on the same `DbContext` failed, and so did
+`Database.BeginTransaction()`; on SQLite, so did a query. The connection also stayed open until the
+context was disposed, and EF Core's transaction interceptors weren't told about the commit.
+
+The save now ends EF Core's own transaction. Afterwards `EntityTransaction` and
+`Database.CurrentTransaction` are null and the connection is closed. If you worked around this by
+disposing `EntityTransaction` after the save, that is no longer needed, and harmless.
+
+`EFPersistenceManager.BeginTransaction` and `BeginTransactionAsync` (protected) now return a wrapper
+instead of the provider's transaction. If your subclass casts the result, to `SqlTransaction` for
+instance, use `EntityTransaction.GetDbTransaction()` instead. The NHibernate persistence manager is
+unchanged.

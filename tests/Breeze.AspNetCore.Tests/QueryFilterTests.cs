@@ -16,7 +16,7 @@ namespace Breeze.AspNetCore.Tests {
   /// <see cref="EntityQuery.ApplyExpand"/> is a no-op until a persistence package installs its own.
   /// EF Core's used to be installed only by <c>EFPersistenceManager</c>'s static constructor - a
   /// Metadata request or a save - so a query that came first got 200 with every expanded
-  /// navigation empty. Nothing in this test project creates a persistence manager.
+  /// navigation empty. Other tests in this project create one, so each test here resets the hooks.
   /// </remarks>
   public class ExpandBeforeAnyPersistenceManagerTests {
 
