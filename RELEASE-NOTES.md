@@ -5,6 +5,46 @@ application from 7.x is covered in [UPGRADE.md](./UPGRADE.md).
 
 ---
 
+## 8.0.3 — 2026-12-12
+
+### Fixed
+
+**With EF Core, the `DbContext` couldn't save again after a save with `TransactionType.DbTransaction`**
+([#6](https://github.com/Breeze/breeze-server-v3/issues/6)).
+
+The save itself was committed, or rolled back, correctly. But a second save on the same context
+failed with "The connection is already in a transaction and cannot participate in another
+transaction", and so did `Database.BeginTransaction()`; the context's own `SaveChanges` failed on SQL
+Server too, and on SQLite so did a query. The connection stayed open until the context was disposed,
+and EF Core's transaction interceptors weren't told about the commit or rollback. An application that
+makes one save per request, and nothing after it, didn't notice. `TransactionType.None`, the default,
+and `TransactionScope` were not affected, nor was NHibernate.
+
+*Cause.* `EFPersistenceManager` started an EF Core transaction, but ended the `DbTransaction`
+underneath it, so EF Core kept the finished transaction as the context's current one.
+
+*Fix, in 8.0.3.* The save ends EF Core's own transaction. Afterwards `EntityTransaction` and
+`Database.CurrentTransaction` are null, and the connection is closed.
+
+*Workaround on 8.0.2.* Dispose EF Core's transaction after the save, whether it succeeded or not. It
+is harmless on 8.0.3; remove it once you upgrade.
+
+```csharp
+try {
+  return await manager.SaveChangesAsync(bundle, settings);
+} finally {
+  manager.EntityTransaction?.Dispose();
+}
+```
+
+### Changed
+
+**`EFPersistenceManager.BeginTransaction` and `BeginTransactionAsync` return a wrapper.** These
+protected methods used to return the provider's own transaction. If your subclass casts the result, to
+`SqlTransaction` for instance, use `EntityTransaction.GetDbTransaction()` instead.
+
+---
+
 ## 8.0.2 — 2026-11-27
 
 ### Fixed

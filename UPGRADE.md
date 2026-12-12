@@ -5,7 +5,7 @@ are decided but not yet implemented.
 
 For changes that only matter if you work on Breeze itself, see [CHANGES-DEV.md](./CHANGES-DEV.md).
 
-> **Status: 8.0.2 is the current release** on NuGet, under the same package IDs as 7.x;
+> **Status: 8.0.3 is the current release** on NuGet, under the same package IDs as 7.x;
 > [RELEASE-NOTES.md](./RELEASE-NOTES.md) lists what changed since 8.0.0.
 
 ---
@@ -294,7 +294,9 @@ this by overriding `BuildJsonMetadata` to add `allowEmptyStrings`, the override 
 `RequiredMetaValidator` is the `required` validator with that option. The NHibernate builder is
 unchanged.
 
-## 8. After 8.0.2 (unreleased)
+## 8. In 8.0.3
+
+Also in [RELEASE-NOTES.md](./RELEASE-NOTES.md), with a workaround on 8.0.2.
 
 ### The context can be used after a save with `TransactionType.DbTransaction`
 
