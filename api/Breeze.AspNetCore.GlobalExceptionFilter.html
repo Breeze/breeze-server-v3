@@ -202,10 +202,11 @@ them present. See <a class="xref" href="Breeze.Persistence.BreezeConfig.html#Bre
 
   <h3 id="Breeze_AspNetCore_GlobalExceptionFilter_StatusCodeForException" data-uid="Breeze.AspNetCore.GlobalExceptionFilter.StatusCodeForException">
   StatusCodeForException
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Breeze/breeze-server-v3/blob/master/src/Breeze.AspNetCore.NetCore/GlobalExceptionFilter.cs/#L39"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Breeze/breeze-server-v3/blob/master/src/Breeze.AspNetCore.NetCore/GlobalExceptionFilter.cs/#L40"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Maps an exception to an HTTP status code; return null to accept the default of 500.</p>
+  <div class="markdown level1 summary"><p>Maps an exception to an HTTP status code; return null to accept the default: 400 for an
+<a class="xref" href="Breeze.Persistence.UnreadableSaveBundleException.html">UnreadableSaveBundleException</a>, 500 for anything else.</p>
 <p>
 Recognizing a duplicate-key or foreign-key violation as 409 Conflict means reading a
 provider-specific error number - 2627, 2601 and 547 for SQL Server, SQLSTATE 23505 and 23503
@@ -248,7 +249,7 @@ database. Supply the mapping instead:
 
   <h3 id="Breeze_AspNetCore_GlobalExceptionFilter_OnException_Microsoft_AspNetCore_Mvc_Filters_ExceptionContext_" data-uid="Breeze.AspNetCore.GlobalExceptionFilter.OnException(Microsoft.AspNetCore.Mvc.Filters.ExceptionContext)">
   OnException(ExceptionContext)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Breeze/breeze-server-v3/blob/master/src/Breeze.AspNetCore.NetCore/GlobalExceptionFilter.cs/#L42"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Breeze/breeze-server-v3/blob/master/src/Breeze.AspNetCore.NetCore/GlobalExceptionFilter.cs/#L43"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Process exceptions to extract EntityErrors and include them in the response</p>
@@ -293,7 +294,7 @@ database. Supply the mapping instead:
     <footer class="border-top text-secondary">
       <div class="container-xxl">
         <div class="flex-fill">
-          Breeze Server 8.0.3 - Copyright &copy; IdeaBlade 2012-2026
+          Breeze Server 8.0.4 - Copyright &copy; IdeaBlade 2012-2026
         </div>
       </div>
     </footer>

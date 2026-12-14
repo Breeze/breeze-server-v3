@@ -1506,6 +1506,20 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "api/Breeze.Persistence.UnreadableSaveBundleException.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Breeze.Persistence.UnreadableSaveBundleException.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Breeze.Persistence.UnreadableSaveBundleException",
+      "Summary": "<p sourcefile=\"api/Breeze.Persistence.UnreadableSaveBundleException.yml\" sourcestartlinenumber=\"1\">Thrown when a save bundle can't be read into entities: a date that isn't one, a number too large\nfor its property, an unknown entity type, or JSON that isn't a save bundle at all.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "api/Breeze.Persistence.yml",
       "output": {
         ".html": {

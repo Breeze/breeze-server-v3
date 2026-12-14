@@ -236,6 +236,12 @@ failures into the <a class="xref" href="Breeze.Persistence.EntityError.html">Ent
       <dd><p>How a save should be wrapped in a transaction: which kind, at what isolation level, and with what timeout.</p>
 </dd>
     </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Breeze.Persistence.UnreadableSaveBundleException.html">UnreadableSaveBundleException</a></dt>
+      <dd><p>Thrown when a save bundle can't be read into entities: a date that isn't one, a number too large
+for its property, an unknown entity type, or JSON that isn't a save bundle at all.</p>
+</dd>
+    </dl>
     <h3 id="interfaces">
 Interfaces
 </h3>
@@ -279,7 +285,7 @@ Enums
     <footer class="border-top text-secondary">
       <div class="container-xxl">
         <div class="flex-fill">
-          Breeze Server 8.0.3 - Copyright &copy; IdeaBlade 2012-2026
+          Breeze Server 8.0.4 - Copyright &copy; IdeaBlade 2012-2026
         </div>
       </div>
     </footer>

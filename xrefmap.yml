@@ -8710,3 +8710,34 @@ references:
   commentId: F:Breeze.Persistence.TransactionType.TransactionScope
   fullName: Breeze.Persistence.TransactionType.TransactionScope
   nameWithType: TransactionType.TransactionScope
+- uid: Breeze.Persistence.UnreadableSaveBundleException
+  name: UnreadableSaveBundleException
+  href: api/Breeze.Persistence.UnreadableSaveBundleException.html
+  commentId: T:Breeze.Persistence.UnreadableSaveBundleException
+  fullName: Breeze.Persistence.UnreadableSaveBundleException
+  nameWithType: UnreadableSaveBundleException
+- uid: Breeze.Persistence.UnreadableSaveBundleException.#ctor(System.Exception)
+  name: UnreadableSaveBundleException(Exception)
+  href: api/Breeze.Persistence.UnreadableSaveBundleException.html#Breeze_Persistence_UnreadableSaveBundleException__ctor_System_Exception_
+  commentId: M:Breeze.Persistence.UnreadableSaveBundleException.#ctor(System.Exception)
+  name.vb: New(Exception)
+  fullName: Breeze.Persistence.UnreadableSaveBundleException.UnreadableSaveBundleException(System.Exception)
+  fullName.vb: Breeze.Persistence.UnreadableSaveBundleException.New(System.Exception)
+  nameWithType: UnreadableSaveBundleException.UnreadableSaveBundleException(Exception)
+  nameWithType.vb: UnreadableSaveBundleException.New(Exception)
+- uid: Breeze.Persistence.UnreadableSaveBundleException.#ctor*
+  name: UnreadableSaveBundleException
+  href: api/Breeze.Persistence.UnreadableSaveBundleException.html#Breeze_Persistence_UnreadableSaveBundleException__ctor_
+  commentId: Overload:Breeze.Persistence.UnreadableSaveBundleException.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Breeze.Persistence.UnreadableSaveBundleException.UnreadableSaveBundleException
+  fullName.vb: Breeze.Persistence.UnreadableSaveBundleException.New
+  nameWithType: UnreadableSaveBundleException.UnreadableSaveBundleException
+  nameWithType.vb: UnreadableSaveBundleException.New
+- uid: Breeze.Persistence.UnreadableSaveBundleException.ProblemTypeUri
+  name: ProblemTypeUri
+  href: api/Breeze.Persistence.UnreadableSaveBundleException.html#Breeze_Persistence_UnreadableSaveBundleException_ProblemTypeUri
+  commentId: F:Breeze.Persistence.UnreadableSaveBundleException.ProblemTypeUri
+  fullName: Breeze.Persistence.UnreadableSaveBundleException.ProblemTypeUri
+  nameWithType: UnreadableSaveBundleException.ProblemTypeUri
