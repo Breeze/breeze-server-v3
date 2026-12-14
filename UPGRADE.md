@@ -328,3 +328,16 @@ that. See [The PersistenceManager](https://breeze.github.io/breeze-server-v3/gui
 Nothing changes for existing code. If your subclass hides either method with `new`, it still compiles
 and works as before, but a caller that has the manager as its base type bypasses your version. Change
 `new` to `override` to close that gap.
+
+### A save bundle that can't be read answers 400
+
+**Changed.** A date that isn't a date, a number too large for its property, an unknown entity type:
+when a save bundle couldn't be turned into entities, `SaveChanges` and `SaveChangesAsync` let the
+deserializer's own exception through, and `GlobalExceptionFilter` answered 500, as if the server had
+failed. They now throw an `UnreadableSaveBundleException` with that exception as its
+`InnerException`, and the filter answers 400 with the problem type
+`https://breeze.github.io/problems/unreadable-save-bundle`.
+
+If you catch `JsonException` or the like around a save, catch `UnreadableSaveBundleException` instead.
+A `StatusCodeForException` that recognizes those types should look at `ex.GetBaseException()`, or leave
+it to the new default; any status it returns still wins.

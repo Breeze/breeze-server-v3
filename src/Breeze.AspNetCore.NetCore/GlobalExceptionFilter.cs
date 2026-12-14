@@ -22,7 +22,8 @@ namespace Breeze.AspNetCore {
     public GlobalExceptionFilter() {}
 
     /// <summary>
-    /// Maps an exception to an HTTP status code; return null to accept the default of 500.
+    /// Maps an exception to an HTTP status code; return null to accept the default: 400 for an
+    /// <see cref="UnreadableSaveBundleException"/>, 500 for anything else.
     /// <para>
     /// Recognizing a duplicate-key or foreign-key violation as 409 Conflict means reading a
     /// provider-specific error number - 2627, 2601 and 547 for SQL Server, SQLSTATE 23505 and 23503
@@ -54,6 +55,10 @@ namespace Breeze.AspNetCore {
         // conflict does, because 409 alone does not distinguish it from a duplicate key.
         problemType = eeEx.ProblemType;
       } else {
+        if (ex is UnreadableSaveBundleException) {
+          statusCode = 400;
+          problemType = UnreadableSaveBundleException.ProblemTypeUri;
+        }
         var mapped = StatusCodeForException?.Invoke(ex);
         if (mapped != null) statusCode = (int)mapped.Value;
       }

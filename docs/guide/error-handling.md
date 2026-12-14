@@ -51,6 +51,7 @@ a whole.
 |---|---|
 | `.../problems/entity-errors` | per-entity errors are present |
 | `.../problems/concurrency-conflict` | an optimistic concurrency conflict |
+| `.../problems/unreadable-save-bundle` | the save bundle could not be read |
 | `.../problems/server-error` | an unhandled 500 |
 | `about:blank` | the status code is the whole story |
 
@@ -84,6 +85,17 @@ look at:
 
 <<< @/snippets/ErrorHandlingSnippets.cs#ThrowConcurrency
 
+## Unreadable save bundles
+
+A date that isn't a date, a number too large for its property, an unknown entity type: when the bundle
+can't be turned into entities, `SaveChanges` and `SaveChangesAsync` throw an
+<xref:Breeze.Persistence.UnreadableSaveBundleException>, which the filter answers with
+**400 Bad Request**. Nothing has been saved, and none of the save hooks has run. The inner exception
+says what couldn't be read, and its message is part of `detail`.
+
+A Breeze client validates data types itself, so this is usually a hand-made request, or a client whose
+metadata doesn't match the server's model.
+
 ## Database errors
 
 A duplicate key or a foreign-key violation should be **409 Conflict**, not 500 — it is the client's
@@ -100,7 +112,7 @@ StatusCodeForException = ex => ex.GetBaseException() is PostgresException { SqlS
   ? HttpStatusCode.Conflict : null
 ```
 
-Return `null` to accept the default of 500.
+Return `null` to accept the default: 400 for an unreadable save bundle, 500 for anything else.
 
 ## Stack traces
 
