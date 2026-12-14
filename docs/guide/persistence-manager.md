@@ -70,6 +70,19 @@ Once, in the subclass — a rule for every save through this manager:
 
 [Saving](saving.md) covers what each hook receives and when it runs.
 
+## Overriding the whole save
+
+The hooks run after the bundle has been read and the transaction, if any, has started. For something
+that has to come before that, or go around it, override
+<xref:Breeze.Persistence.PersistenceManager.SaveChangesAsync*> itself. This manager saves in a
+`DbTransaction` unless the caller asks for something else:
+
+<<< @/snippets/PersistenceManagerGuide.cs#OverrideSaveChanges
+
+Call the base method: it reads the bundle, runs the hooks, writes the entities, and ends the
+transaction. `SaveChanges` and `SaveChangesAsync` don't call each other, so override both if you use
+both.
+
 ## Generated keys
 
 When a client adds an entity it invents a temporary key, and the server has to tell it what the

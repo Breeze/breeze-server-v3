@@ -73,7 +73,15 @@ namespace Breeze.Persistence {
     }
 
     /// <summary> Extract the entities from the saveBundle, save them, and return the SaveResult </summary>
-    public SaveResult SaveChanges(JObject saveBundle, TransactionSettings? transactionSettings = null) {
+    /// <remarks>
+    /// Override this for what goes around the whole save, such as choosing its transaction or
+    /// translating an exception from reading the bundle, and call the base method, which does the save.
+    /// To check or change the entities, override <see cref="BeforeSaveEntity"/>,
+    /// <see cref="BeforeSaveEntities"/> or <see cref="AfterSaveEntities"/> instead; to change how they
+    /// are written, <see cref="SaveChangesCore"/>. <see cref="SaveChangesAsync"/> doesn't call this
+    /// method: override both if the application uses both.
+    /// </remarks>
+    public virtual SaveResult SaveChanges(JObject saveBundle, TransactionSettings? transactionSettings = null) {
 
       if (SaveWorkState == null || SaveWorkState.WasUsed) {
         InitializeSaveState(saveBundle);
@@ -119,7 +127,15 @@ namespace Breeze.Persistence {
     }
 
     /// <summary> Extract the entities from the saveBundle, save them, and return the SaveResult </summary>
-    public async Task<SaveResult> SaveChangesAsync(JObject saveBundle, TransactionSettings? transactionSettings = null, CancellationToken cancellationToken = default) {
+    /// <remarks>
+    /// Override this for what goes around the whole save, such as choosing its transaction or
+    /// translating an exception from reading the bundle, and call the base method, which does the save.
+    /// To check or change the entities, override <see cref="BeforeSaveEntityAsync"/>,
+    /// <see cref="BeforeSaveEntitiesAsync"/> or <see cref="AfterSaveEntitiesAsync"/> instead; to change
+    /// how they are written, <see cref="SaveChangesCoreAsync"/>. <see cref="SaveChanges"/> doesn't call
+    /// this method: override both if the application uses both.
+    /// </remarks>
+    public virtual async Task<SaveResult> SaveChangesAsync(JObject saveBundle, TransactionSettings? transactionSettings = null, CancellationToken cancellationToken = default) {
 
       if (SaveWorkState == null || SaveWorkState.WasUsed) {
         InitializeSaveState(saveBundle);

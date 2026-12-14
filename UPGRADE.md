@@ -315,3 +315,16 @@ disposing `EntityTransaction` after the save, that is no longer needed, and harm
 instead of the provider's transaction. If your subclass casts the result, to `SqlTransaction` for
 instance, use `EntityTransaction.GetDbTransaction()` instead. The NHibernate persistence manager is
 unchanged.
+
+## 9. After 8.0.3 (unreleased)
+
+### `SaveChanges` and `SaveChangesAsync` can be overridden
+
+**Changed.** `PersistenceManager.SaveChanges` and `SaveChangesAsync` are now `virtual`, for EF Core and
+NHibernate alike. Override them for what goes around the whole save, such as choosing its transaction
+or translating an exception from reading the bundle; the hooks and `SaveChangesCore` run too late for
+that. See [The PersistenceManager](https://breeze.github.io/breeze-server-v3/guide/persistence-manager#overriding-the-whole-save).
+
+Nothing changes for existing code. If your subclass hides either method with `new`, it still compiles
+and works as before, but a caller that has the manager as its base type bypasses your version. Change
+`new` to `override` to close that gap.
