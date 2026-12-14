@@ -5,6 +5,42 @@ application from 7.x is covered in [UPGRADE.md](./UPGRADE.md).
 
 ---
 
+## 8.0.4 — 2026-12-13
+
+### Fixed
+
+**A save bundle that can't be read answered 500, as if the server had failed.**
+
+A date that isn't a date, a number too large for its property, an unknown entity type: when a save
+bundle couldn't be turned into entities, the deserializer's own exception came out of `SaveChanges`
+and `SaveChangesAsync`, and `GlobalExceptionFilter` answered 500 Internal Server Error.
+
+*Fix, in 8.0.4.* They throw an `UnreadableSaveBundleException`, with the original exception as its
+`InnerException`, and the filter answers 400 Bad Request with the problem type
+`https://breeze.github.io/problems/unreadable-save-bundle`. A status your `StatusCodeForException`
+returns still wins. See
+[Error handling](https://breeze.github.io/breeze-server-v3/guide/error-handling#unreadable-save-bundles).
+
+*When you upgrade.* If you catch `JsonException` or the like around a save, catch
+`UnreadableSaveBundleException` instead. A `StatusCodeForException` that recognizes those types should
+look at `ex.GetBaseException()`, or leave it to the new default.
+
+*Workaround on 8.0.3.* Have `StatusCodeForException` return `HttpStatusCode.BadRequest` for a
+`Newtonsoft.Json.JsonException`. That covers most bad values, but not an unknown entity type, for
+instance. Remove it once you upgrade.
+
+### Changed
+
+**`SaveChanges` and `SaveChangesAsync` can be overridden.** They are now `virtual` in
+`PersistenceManager`, for EF Core and NHibernate alike. Override them for what goes around the whole
+save, such as choosing its transaction; the hooks and `SaveChangesCore` run too late for that. See
+[The PersistenceManager](https://breeze.github.io/breeze-server-v3/guide/persistence-manager#overriding-the-whole-save).
+
+Existing code is unaffected. If your subclass hides either method with `new`, change that to
+`override`: a caller that has the manager as its base type bypasses a hidden method.
+
+---
+
 ## 8.0.3 — 2026-12-12
 
 ### Fixed
