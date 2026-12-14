@@ -61,15 +61,23 @@ namespace Breeze.Persistence {
     }
 
     /// <summary> Prepare the SaveWorkState from the JSON payload </summary>
+    /// <exception cref="UnreadableSaveBundleException"> The payload can't be read into entities </exception>
     [MemberNotNull(nameof(SaveWorkState))]
     protected void InitializeSaveState(JObject saveBundle) {
+      // Outside the try: if this fails, the server's configuration is at fault, not the bundle.
       JsonSerializer = CreateJsonSerializer();
 
-      var dynSaveBundle = (dynamic)saveBundle;
-      var entitiesArray = (JArray)dynSaveBundle.entities;
-      var dynSaveOptions = dynSaveBundle.saveOptions;
-      SaveOptions = (SaveOptions?)JsonSerializer.Deserialize(new JTokenReader(dynSaveOptions), typeof(SaveOptions));
-      SaveWorkState = new SaveWorkState(this, entitiesArray);
+      try {
+        var dynSaveBundle = (dynamic)saveBundle;
+        var entitiesArray = (JArray)dynSaveBundle.entities;
+        var dynSaveOptions = dynSaveBundle.saveOptions;
+        SaveOptions = (SaveOptions?)JsonSerializer.Deserialize(new JTokenReader(dynSaveOptions), typeof(SaveOptions));
+        SaveWorkState = new SaveWorkState(this, entitiesArray);
+      } catch (Exception e) when (e is not EntityErrorsException) {
+        // Any type: besides JsonException, a bad value gives OverflowException, FormatException,
+        // ArgumentException or RuntimeBinderException, depending on where it is in the bundle.
+        throw new UnreadableSaveBundleException(e);
+      }
     }
 
     /// <summary> Extract the entities from the saveBundle, save them, and return the SaveResult </summary>

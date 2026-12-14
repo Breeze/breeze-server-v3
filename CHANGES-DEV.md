@@ -139,4 +139,7 @@ And `DbTransactionTests`: the `DbContext` can be used after a save with
 `SaveChanges` and `SaveChangesAsync`. These do create persistence managers, over an in-memory SQLite
 database, since the EF Core in-memory provider has no transactions.
 
+And `UnreadableSaveBundleTests`: a save bundle that can't be read throws
+`UnreadableSaveBundleException`, which `GlobalExceptionFilter` answers with 400.
+
 `dotnet test tests/Breeze.AspNetCore.Tests`.
