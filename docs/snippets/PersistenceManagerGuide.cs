@@ -7,6 +7,7 @@ using Newtonsoft.Json.Linq;
 using System.Collections.Generic;
 using System.Data.Common;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Breeze.Docs.Snippets {
@@ -53,6 +54,20 @@ namespace Breeze.Docs.Snippets {
     }
   }
   #endregion SubclassInterceptor
+
+  #region OverrideSaveChanges
+  public class TransactionalPersistenceManager : EFPersistenceManager<NorthwindContext> {
+    private static readonly TransactionSettings OneTransaction =
+      new() { TransactionType = TransactionType.DbTransaction };
+
+    public TransactionalPersistenceManager(NorthwindContext context) : base(context) { }
+
+    public override Task<SaveResult> SaveChangesAsync(JObject saveBundle,
+        TransactionSettings? transactionSettings = null, CancellationToken cancellationToken = default) {
+      return base.SaveChangesAsync(saveBundle, transactionSettings ?? OneTransaction, cancellationToken);
+    }
+  }
+  #endregion OverrideSaveChanges
 
   #region AltMetadata
   public class AltMetadataPersistenceManager : EFPersistenceManager<NorthwindContext> {

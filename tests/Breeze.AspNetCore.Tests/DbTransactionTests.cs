@@ -104,27 +104,56 @@ namespace Breeze.AspNetCore.Tests {
       Assert.Equal(1, _commits.Count);
     }
 
+    /// <summary>
+    /// SaveChanges and SaveChangesAsync are virtual, so a subclass's version also runs when the caller
+    /// has the manager as a <see cref="PersistenceManager"/>. Hidden with <c>new</c>, it was bypassed.
+    /// </summary>
+    [Theory, InlineData(false), InlineData(true)]
+    public async Task A_subclass_can_choose_the_transaction_of_every_save(bool async) {
+      var subclass = new TransactionalManager(_context);
+      var inTransaction = false;
+      subclass.BeforeSaveEntitiesDelegate = map => { inTransaction = subclass.EntityTransaction != null; return map; };
+      PersistenceManager manager = subclass;
+
+      var result = async ? await manager.SaveChangesAsync(Bundle(1)) : manager.SaveChanges(Bundle(1));
+
+      Assert.Single(result.Entities!);
+      Assert.True(inTransaction);
+      Assert.Equal(1, _commits.Count);
+    }
+
+    private sealed class TransactionalManager(PeopleContext context) : EFPersistenceManager<PeopleContext>(context) {
+      private static readonly TransactionSettings OneTransaction = new() { TransactionType = TransactionType.DbTransaction };
+
+      public override SaveResult SaveChanges(JObject saveBundle, TransactionSettings? transactionSettings = null) =>
+        base.SaveChanges(saveBundle, transactionSettings ?? OneTransaction);
+
+      public override Task<SaveResult> SaveChangesAsync(JObject saveBundle, TransactionSettings? transactionSettings = null, CancellationToken cancellationToken = default) =>
+        base.SaveChangesAsync(saveBundle, transactionSettings ?? OneTransaction, cancellationToken);
+    }
+
     private PeopleContext NewContext(params IInterceptor[] interceptors) =>
       new(new DbContextOptionsBuilder<PeopleContext>().UseSqlite(_connectionString).AddInterceptors(interceptors).Options);
 
     private async Task Save(bool async, int id) {
-      var bundle = new JObject {
-        ["entities"] = new JArray(new JObject {
-          ["PersonId"] = id, ["Nickname"] = "", ["Name"] = "Ann", ["Code"] = "",
-          ["entityAspect"] = new JObject {
-            ["entityTypeName"] = $"{nameof(Person)}:#{typeof(Person).Namespace}",
-            ["entityState"] = "Added",
-          },
-        }),
-        ["saveOptions"] = new JObject(),
-      };
       var settings = new TransactionSettings { TransactionType = TransactionType.DbTransaction };
       if (async) {
-        await _manager.SaveChangesAsync(bundle, settings);
+        await _manager.SaveChangesAsync(Bundle(id), settings);
       } else {
-        _manager.SaveChanges(bundle, settings);
+        _manager.SaveChanges(Bundle(id), settings);
       }
     }
+
+    private static JObject Bundle(int id) => new() {
+      ["entities"] = new JArray(new JObject {
+        ["PersonId"] = id, ["Nickname"] = "", ["Name"] = "Ann", ["Code"] = "",
+        ["entityAspect"] = new JObject {
+          ["entityTypeName"] = $"{nameof(Person)}:#{typeof(Person).Namespace}",
+          ["entityState"] = "Added",
+        },
+      }),
+      ["saveOptions"] = new JObject(),
+    };
 
     private sealed class CommitCounter : DbTransactionInterceptor {
       public int Count { get; set; }

@@ -135,7 +135,8 @@ with and without `allowEmptyStrings`), built with `MetadataBuilder` and serializ
 `EFPersistenceManager` does, again without creating a persistence manager.
 
 And `DbTransactionTests`: the `DbContext` can be used after a save with
-`TransactionType.DbTransaction`. These do create persistence managers, over an in-memory SQLite
+`TransactionType.DbTransaction`, and a subclass can choose that for every save by overriding
+`SaveChanges` and `SaveChangesAsync`. These do create persistence managers, over an in-memory SQLite
 database, since the EF Core in-memory provider has no transactions.
 
 `dotnet test tests/Breeze.AspNetCore.Tests`.
