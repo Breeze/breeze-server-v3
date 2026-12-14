@@ -5,7 +5,7 @@ are decided but not yet implemented.
 
 For changes that only matter if you work on Breeze itself, see [CHANGES-DEV.md](./CHANGES-DEV.md).
 
-> **Status: 8.0.3 is the current release** on NuGet, under the same package IDs as 7.x;
+> **Status: 8.0.4 is the current release** on NuGet, under the same package IDs as 7.x;
 > [RELEASE-NOTES.md](./RELEASE-NOTES.md) lists what changed since 8.0.0.
 
 ---
@@ -316,7 +316,9 @@ instead of the provider's transaction. If your subclass casts the result, to `Sq
 instance, use `EntityTransaction.GetDbTransaction()` instead. The NHibernate persistence manager is
 unchanged.
 
-## 9. After 8.0.3 (unreleased)
+## 9. In 8.0.4
+
+Also in [RELEASE-NOTES.md](./RELEASE-NOTES.md), with a workaround for unreadable save bundles on 8.0.3.
 
 ### `SaveChanges` and `SaveChangesAsync` can be overridden
 

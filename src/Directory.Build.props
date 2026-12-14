@@ -23,9 +23,9 @@
   </PropertyGroup>
 
   <PropertyGroup Label="Version">
-    <Version>8.0.3</Version>
-    <AssemblyVersion>8.0.3</AssemblyVersion>
-    <FileVersion>8.0.3</FileVersion>
+    <Version>8.0.4</Version>
+    <AssemblyVersion>8.0.4</AssemblyVersion>
+    <FileVersion>8.0.4</FileVersion>
   </PropertyGroup>
 
   <PropertyGroup Label="Packaging">
@@ -47,7 +47,7 @@
     <PackageIcon>BreezeLogo.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>Breeze BreezeJs AspNetCore DotNet Net8 Net9 Net10 JavaScript</PackageTags>
-    <PackageReleaseNotes>8.0.3: with EF Core, the DbContext can be used after a save with TransactionType.DbTransaction. See https://github.com/Breeze/breeze-server-v3/blob/master/RELEASE-NOTES.md</PackageReleaseNotes>
+    <PackageReleaseNotes>8.0.4: a save bundle that can't be read answers 400 instead of 500, and SaveChanges and SaveChangesAsync can be overridden. See https://github.com/Breeze/breeze-server-v3/blob/master/RELEASE-NOTES.md</PackageReleaseNotes>
   </PropertyGroup>
 
   <ItemGroup>
