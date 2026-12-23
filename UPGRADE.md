@@ -343,3 +343,16 @@ failed. They now throw an `UnreadableSaveBundleException` with that exception as
 If you catch `JsonException` or the like around a save, catch `UnreadableSaveBundleException` instead.
 A `StatusCodeForException` that recognizes those types should look at `ex.GetBaseException()`, or leave
 it to the new default; any status it returns still wins.
+
+## 10. After 8.0.4 (unreleased)
+
+### `ExpandPolicy` covers derived types
+
+**Fixed.** With entity inheritance, a query over a base type could expand navigations that the rules
+on a derived type refuse, and a deny registered on a base type was not applied to queries over a
+derived one. A deny now holds for every entity of its type, whichever type the query returns, and a
+navigation declared on a derived type is judged by that type's rules.
+
+An `expand` that names no navigation is refused with 400, even if you declare no rules. With
+`DenyByDefault`, allow a derived type's navigations on the type that declares them.
+[RELEASE-NOTES.md](./RELEASE-NOTES.md) has the details and a workaround for 8.0.4.

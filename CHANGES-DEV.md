@@ -142,4 +142,7 @@ database, since the EF Core in-memory provider has no transactions.
 And `UnreadableSaveBundleTests`: a save bundle that can't be read throws
 `UnreadableSaveBundleException`, which `GlobalExceptionFilter` answers with 400.
 
+And `ExpandPolicyInheritanceTests`: expand rules hold for derived types, whichever type the endpoint
+returns.
+
 `dotnet test tests/Breeze.AspNetCore.Tests`.
