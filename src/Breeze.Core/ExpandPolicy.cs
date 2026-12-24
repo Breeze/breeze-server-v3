@@ -224,22 +224,38 @@ namespace Breeze.Core {
 
     /// <summary> The loaded types derived from this one. </summary>
     /// <remarks>
-    /// By reflection, since Breeze.Core knows no persistence layer's model. Only the type's own
-    /// assembly and those that reference it can hold one. Dynamic assemblies are left out: they hold
-    /// lazy-loading proxies, which carry no rules of their own.
+    /// By reflection, since Breeze.Core knows no persistence layer's model. The persistence layer has
+    /// built its model by the time a query is checked, so the assemblies of its types are loaded.
     /// </remarks>
     private static Type[] DerivedTypes(Type type) {
       if (type.IsSealed) { return Type.EmptyTypes; }
       return _derived.GetOrAdd((type, Volatile.Read(ref _assemblyLoads)), key => {
-        var home = key.Type.Assembly;
-        var homeName = home.GetName().Name;
-        return AppDomain.CurrentDomain.GetAssemblies()
-          .Where(a => !a.IsDynamic
-            && (a == home || a.GetReferencedAssemblies().Any(r => r.Name == homeName)))
+        return AssembliesReaching(key.Type.Assembly)
           .SelectMany(LoadableTypes)
           .Where(t => t != key.Type && !t.ContainsGenericParameters && key.Type.IsAssignableFrom(t))
           .ToArray();
       });
+    }
+
+    /// <summary> The assembly, and the loaded ones that reference it, directly or through others. </summary>
+    /// <remarks>
+    /// Through others, because a compiler records only the references it needs: with A.Person,
+    /// B.Employee : Person and C.Manager : Employee, C need not reference A. Dynamic assemblies are
+    /// left out: they hold lazy-loading proxies, which carry no rules of their own.
+    /// </remarks>
+    private static List<Assembly> AssembliesReaching(Assembly home) {
+      var rest = AppDomain.CurrentDomain.GetAssemblies()
+        .Where(a => !a.IsDynamic && a != home)
+        .Select(a => (Assembly: a, References: a.GetReferencedAssemblies().Select(r => r.Name).ToList()))
+        .ToList();
+      var reaching = new List<Assembly> { home };
+      // The list grows while it is walked, until nothing more references anything in it.
+      for (var i = 0; i < reaching.Count; i++) {
+        var name = reaching[i].GetName().Name;
+        reaching.AddRange(rest.Where(a => a.References.Contains(name)).Select(a => a.Assembly));
+        rest.RemoveAll(a => a.References.Contains(name));
+      }
+      return reaching;
     }
 
     private static IEnumerable<Type> LoadableTypes(Assembly assembly) {

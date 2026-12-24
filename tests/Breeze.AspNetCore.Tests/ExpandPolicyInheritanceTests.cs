@@ -9,6 +9,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
+using System.IO;
+using System.Reflection;
+using System.Reflection.Emit;
+using System.Runtime.Loader;
 using System.Threading.Tasks;
 using Xunit;
 
@@ -26,13 +30,21 @@ namespace Breeze.AspNetCore.Tests {
     public StaffPayroll? Salary { get; set; }
     public StaffPayroll? Bonus { get; set; }
     public StaffBank? Account { get; set; }
+    public StaffWage? Pay { get; set; }
   }
 
   /// <summary> A second subtype with an Account of its own: Include("Account") loads both. </summary>
   [DenyExpand(nameof(Account))]
   public class StaffContractor : StaffPerson {
     public StaffBank? Account { get; set; }
+    public StaffFee? Pay { get; set; }
   }
+
+  /// <summary> Employee.Pay and Contractor.Pay share a name but not a type, and only this one permits Bank. </summary>
+  public class StaffWage { public int Id { get; set; } public StaffBank? Bank { get; set; } }
+
+  [DenyExpand(nameof(Bank))]
+  public class StaffFee { public int Id { get; set; } public StaffBank? Bank { get; set; } }
 
   /// <summary> Two levels down, with no rule of its own. </summary>
   public class StaffManager : StaffEmployee { }
@@ -55,6 +67,55 @@ namespace Breeze.AspNetCore.Tests {
     public DbSet<StaffManager> Managers => Set<StaffManager>();
   }
 
+  /// <summary> The base of a hierarchy whose derived types are in two other assemblies. </summary>
+  public class RemotePerson {
+    public int Id { get; set; }
+    public StaffAddress? Home { get; set; }
+  }
+
+  /// <summary>
+  /// Its model has RemoteEmployee, from a second assembly, and RemoteManager, from a third, which has
+  /// [DenyExpand("Home")]. Both are loaded only when EF builds the model.
+  /// </summary>
+  public class RemoteContext : DbContext {
+    public RemoteContext(DbContextOptions<RemoteContext> options) : base(options) { }
+    public DbSet<RemotePerson> People => Set<RemotePerson>();
+
+    public static Assembly? ManagerAssembly { get; private set; }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder) {
+      var employee = DefineDerived("RemoteEmployee", typeof(RemotePerson));
+      var manager = DefineDerived("RemoteManager", employee, nameof(RemotePerson.Home));
+      ManagerAssembly = manager.Assembly;
+      modelBuilder.Entity(employee);
+      modelBuilder.Entity(manager);
+    }
+
+    /// <summary> An empty class in an assembly of its own, compiled and loaded like any other. </summary>
+    private static Type DefineDerived(string name, Type baseType, params string[] denied) {
+      var assembly = new PersistedAssemblyBuilder(new AssemblyName(name), typeof(object).Assembly);
+      var type = assembly.DefineDynamicModule(name).DefineType(name, TypeAttributes.Public | TypeAttributes.Class, baseType);
+      type.DefineDefaultConstructor(MethodAttributes.Public);
+      if (denied.Length > 0) {
+        type.SetCustomAttribute(new CustomAttributeBuilder(
+          typeof(DenyExpandAttribute).GetConstructor(new[] { typeof(string[]) })!, new object[] { denied }));
+      }
+      type.CreateType();
+      using var stream = new MemoryStream();
+      assembly.Save(stream);
+      stream.Position = 0;
+      return AssemblyLoadContext.Default.LoadFromStream(stream).GetType(name, throwOnError: true)!;
+    }
+  }
+
+  [Route("remote/[action]")]
+  [BreezeQueryFilter]
+  public class RemoteController : ControllerBase {
+    private readonly RemoteContext _db;
+    public RemoteController(RemoteContext db) { _db = db; }
+    [HttpGet] public IQueryable<RemotePerson> People() => _db.People;
+  }
+
   [Route("staff/[action]")]
   [BreezeQueryFilter]
   public class StaffController : ControllerBase {
@@ -63,6 +124,7 @@ namespace Breeze.AspNetCore.Tests {
     [HttpGet] public IQueryable<StaffPerson> People() => _db.People;
     [HttpGet, BreezeAsyncQueryFilter] public IQueryable<StaffPerson> PeopleViaAsyncFilter() => _db.People;
     [HttpGet] public IQueryable<StaffEmployee> Employees() => _db.Employees;
+    [HttpGet] public IQueryable<StaffContractor> Contractors() => _db.Contractors;
   }
 
   /// <summary>
@@ -79,6 +141,7 @@ namespace Breeze.AspNetCore.Tests {
       builder.Logging.ClearProviders();
       var database = Guid.NewGuid().ToString();
       builder.Services.AddDbContext<StaffContext>(o => o.UseInMemoryDatabase(database));
+      builder.Services.AddDbContext<RemoteContext>(o => o.UseInMemoryDatabase(database + "-remote"));
       builder.Services.AddControllers()
         .AddApplicationPart(typeof(TestHost).Assembly)
         .AddNewtonsoftJson(o => JsonSerializationFns.UpdateWithDefaults(o.SerializerSettings));
@@ -103,9 +166,10 @@ namespace Breeze.AspNetCore.Tests {
     }
 
     private async Task<(HttpStatusCode Status, string Text)> Get(string action, string expand) {
+      var path = action.Contains('/') ? action : "staff/" + action;
       using var client = _app.GetTestClient();
       using var response = await client.GetAsync(
-        $"/staff/{action}?" + Uri.EscapeDataString($"{{\"expand\":[\"{expand}\"]}}"));
+        $"/{path}?" + Uri.EscapeDataString($"{{\"expand\":[\"{expand}\"]}}"));
       return (response.StatusCode, await response.Content.ReadAsStringAsync());
     }
 
@@ -138,6 +202,26 @@ namespace Breeze.AspNetCore.Tests {
 
     [Fact]
     public Task A_navigation_two_subtypes_declare_is_refused_if_either_denies_it() => Refused("People", "Account", "Account");
+
+    [Theory]
+    [InlineData("People")]
+    [InlineData("Contractors")]
+    public Task Every_target_of_a_navigation_two_subtypes_declare_is_checked(string action) => Refused(action, "Pay.Bank", "Pay.Bank");
+
+    [Fact]
+    public async Task The_navigation_itself_and_the_permitted_target_still_work() {
+      await Permitted("People", "Pay", "StaffEmployee");
+      await Permitted("Employees", "Pay.Bank", "StaffEmployee");
+    }
+
+    [Fact]
+    public async Task A_deny_in_an_assembly_that_does_not_reference_the_base_types_is_found() {
+      await Refused("remote/People", "Home", "Home");
+
+      // What makes this the hard case: the compiler records only the references it needs.
+      Assert.DoesNotContain(RemoteContext.ManagerAssembly!.GetReferencedAssemblies(),
+        r => r.Name == typeof(RemotePerson).Assembly.GetName().Name);
+    }
 
     [Fact]
     public Task A_base_navigation_a_derived_type_denies_is_refused() => Refused("People", "Home", "Home");
