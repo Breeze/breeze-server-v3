@@ -5,7 +5,7 @@ application from 7.x is covered in [UPGRADE.md](./UPGRADE.md).
 
 ---
 
-## 8.0.5 — unreleased
+## 8.0.5 — 2026-12-24
 
 ### Security
 

@@ -5,7 +5,7 @@ are decided but not yet implemented.
 
 For changes that only matter if you work on Breeze itself, see [CHANGES-DEV.md](./CHANGES-DEV.md).
 
-> **Status: 8.0.4 is the current release** on NuGet, under the same package IDs as 7.x;
+> **Status: 8.0.5 is the current release** on NuGet, under the same package IDs as 7.x;
 > [RELEASE-NOTES.md](./RELEASE-NOTES.md) lists what changed since 8.0.0.
 
 ---
@@ -344,7 +344,7 @@ If you catch `JsonException` or the like around a save, catch `UnreadableSaveBun
 A `StatusCodeForException` that recognizes those types should look at `ex.GetBaseException()`, or leave
 it to the new default; any status it returns still wins.
 
-## 10. After 8.0.4 (unreleased)
+## 10. In 8.0.5
 
 ### `ExpandPolicy` covers derived types
 
