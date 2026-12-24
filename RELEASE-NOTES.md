@@ -5,6 +5,51 @@ application from 7.x is covered in [UPGRADE.md](./UPGRADE.md).
 
 ---
 
+## 8.0.5 — 2026-12-24
+
+### Security
+
+**With entity inheritance, a client could expand navigations that `ExpandPolicy` should refuse.**
+
+This affects applications that use entity inheritance and rely on `[DenyExpand]`, `[AllowExpand]` or
+`ExpandPolicy` to keep related data from the client. There, anyone allowed to run the query could
+read the related rows, in three cases. Say `Employee` derives from `Person`:
+
+- `Salary` is declared on `Employee`, and the query returns `Person`. No rule was applied to
+  `expand=Salary`, not even `DenyByDefault`, nor to the rest of a longer path such as `Salary.Bank`.
+- `Home` is declared on `Person`, and `Employee` has `[DenyExpand("Home")]`. A query that returns
+  `Person` loaded it for the employees too.
+- `ExpandPolicy.Deny<Person>(p => p.Home)` was not applied to a query that returns `Employee`.
+
+*Cause.* The policy looked a navigation up on the queried type only, and permitted a path it couldn't
+resolve. EF Core's `Include` looks on the derived types as well.
+
+*Fix, in 8.0.5.* A navigation the queried type doesn't have is looked up on the types derived from it,
+and judged by their rules; if several declare it, all of them must permit it. A deny holds for every
+entity of its type, whichever type the query returns. A path that names no navigation is refused. See
+[Declare which navigations may be expanded](https://breeze.github.io/breeze-server-v3/guide/security#declare-which-navigations-may-be-expanded).
+
+*When you upgrade.* Expect 400 Bad Request, "Expand not allowed", where a query got through before:
+
+- An `expand` with an unknown name answers 400 even if you declare no rules. With EF Core it failed
+  with an exception.
+- With `DenyByDefault`, a derived type's navigations have to be allowed on the type that declares them,
+  for queries over the base type too.
+- An explicit `ExpandPolicy.Allow<Employee>` naming a navigation still lifts a deny registered on
+  `Person`, for queries that return `Employee`.
+
+A registered allow-list is still not inherited: `ExpandPolicy.Allow<Person>` does not restrict queries
+that return `Employee`. Register one for `Employee` too.
+
+*Workaround on 8.0.4.* Set `MaxDepth = 0` on the queries that return a base type, which refuses every
+`expand` there; other queries that can reach a base type through a navigation need a `MaxDepth` that
+stops short of it. For the other two cases, repeat the deny on the other type: `[DenyExpand("Home")]`
+on `Person`, or `ExpandPolicy.Deny<Employee>`.
+
+Reported by [kta1kri](https://github.com/kta1kri).
+
+---
+
 ## 8.0.4 — 2026-12-13
 
 ### Fixed

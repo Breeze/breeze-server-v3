@@ -268,6 +268,15 @@ is what lets a deployment tighten or relax what the model says.
 > it makes `Employee` the only navigation expandable from `Order`. To relax one rule and leave
 > the rest, list everything you want.
 
+With entity inheritance, a deny holds for every entity of its type, whichever type the endpoint
+returns: a `DenyExpand` on `Employee` also refuses the navigation on a query that returns `Person`,
+and `ExpandPolicy.Deny<Person>` covers queries that return `Employee`. A navigation declared only on
+a derived type is judged by that type's rules, and a path that names no navigation at all is refused.
+
+> [!WARNING]
+> Up to 8.0.4, neither was the case: a query over the base type could expand a derived type's
+> navigations whatever the rules said.
+
 With nothing declared nothing is refused, so this changes no existing application until you use
 it. Once you have been through the model, invert the default:
 
