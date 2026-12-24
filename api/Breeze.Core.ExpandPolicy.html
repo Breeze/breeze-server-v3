@@ -89,7 +89,7 @@
 
 
   <h1 id="Breeze_Core_ExpandPolicy" data-uid="Breeze.Core.ExpandPolicy" class="text-break">
-Class ExpandPolicy  <a class="header-action link-secondary" title="View source" href="https://github.com/Breeze/breeze-server-v3/blob/master/src/Breeze.Core/ExpandPolicy.cs/#L45"><i class="bi bi-code-slash"></i></a>
+Class ExpandPolicy  <a class="header-action link-secondary" title="View source" href="https://github.com/Breeze/breeze-server-v3/blob/master/src/Breeze.Core/ExpandPolicy.cs/#L52"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -169,6 +169,12 @@ With no rules at all nothing is refused, so adding this to an existing applicati
 nothing until you declare something or set <a class="xref" href="Breeze.Core.ExpandPolicy.html#Breeze_Core_ExpandPolicy_DenyByDefault">DenyByDefault</a>.
 </p>
 <p>
+A deny holds for every entity of its type, whichever type the query returns: one on a derived
+type refuses the navigation on a query over the base type, whose rows may be of the derived
+type, and a registered one on a base type covers the types derived from it, unless a derived
+type's own <a class="xref" href="Breeze.Core.ExpandPolicy.html#Breeze_Core_ExpandPolicy_Allow__1_System_Linq_Expressions_Expression_System_Func___0_System_Object_____">Allow&lt;T&gt;(params Expression&lt;Func&lt;T, object?&gt;&gt;[])</a> names the navigation.
+</p>
+<p>
 This governs <code>expand</code> only. A client can still reach a related entity through
 <code>select</code>, which is checked by <code>MaxDepth</code> but not by this policy.
 </p>
@@ -183,7 +189,7 @@ This governs <code>expand</code> only. A client can still reach a related entity
 
   <h3 id="Breeze_Core_ExpandPolicy_DenyByDefault" data-uid="Breeze.Core.ExpandPolicy.DenyByDefault">
   DenyByDefault
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Breeze/breeze-server-v3/blob/master/src/Breeze.Core/ExpandPolicy.cs/#L71"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Breeze/breeze-server-v3/blob/master/src/Breeze.Core/ExpandPolicy.cs/#L90"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Whether a navigation with no rule about it is refused. False by default, so an existing
@@ -224,7 +230,7 @@ which is the safer arrangement but needs the whole model reviewed first.</p>
 
   <h3 id="Breeze_Core_ExpandPolicy_Allow__1_System_Linq_Expressions_Expression_System_Func___0_System_Object_____" data-uid="Breeze.Core.ExpandPolicy.Allow``1(System.Linq.Expressions.Expression{System.Func{``0,System.Object}}[])">
   Allow&lt;T&gt;(params Expression&lt;Func&lt;T, object?&gt;&gt;[])
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Breeze/breeze-server-v3/blob/master/src/Breeze.Core/ExpandPolicy.cs/#L79"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Breeze/breeze-server-v3/blob/master/src/Breeze.Core/ExpandPolicy.cs/#L98"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Permit exactly these navigations on <code class="typeparamref">T</code>, refusing every other one.</p>
@@ -269,7 +275,7 @@ which is the safer arrangement but needs the whole model reviewed first.</p>
 
   <h3 id="Breeze_Core_ExpandPolicy_Deny__1_System_Linq_Expressions_Expression_System_Func___0_System_Object_____" data-uid="Breeze.Core.ExpandPolicy.Deny``1(System.Linq.Expressions.Expression{System.Func{``0,System.Object}}[])">
   Deny&lt;T&gt;(params Expression&lt;Func&lt;T, object?&gt;&gt;[])
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Breeze/breeze-server-v3/blob/master/src/Breeze.Core/ExpandPolicy.cs/#L90"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Breeze/breeze-server-v3/blob/master/src/Breeze.Core/ExpandPolicy.cs/#L109"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Refuse these navigations on <code class="typeparamref">T</code>.</p>
@@ -314,7 +320,7 @@ which is the safer arrangement but needs the whole model reviewed first.</p>
 
   <h3 id="Breeze_Core_ExpandPolicy_FirstForbiddenHop_System_Type_System_String_" data-uid="Breeze.Core.ExpandPolicy.FirstForbiddenHop(System.Type,System.String)">
   FirstForbiddenHop(Type, string)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Breeze/breeze-server-v3/blob/master/src/Breeze.Core/ExpandPolicy.cs/#L127"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Breeze/breeze-server-v3/blob/master/src/Breeze.Core/ExpandPolicy.cs/#L146"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>The leading part of <code class="paramref">path</code> that policy refuses, or null if the whole path
@@ -352,8 +358,8 @@ is permitted.</p>
   <h4 class="section" id="Breeze_Core_ExpandPolicy_FirstForbiddenHop_System_Type_System_String__remarks">Remarks</h4>
   <div class="markdown level1 remarks"><p>The return value names the hop that was refused rather than the path that was asked for,
 so a refusal at the first hop does not disclose whether the rest of the path exists.
-A path that does not resolve against the model returns null: that is
-<a class="xref" href="Breeze.Core.EntityQuery.html#Breeze_Core_EntityQuery_Validate_System_Type_">Validate(Type)</a>'s to report, not this.</p>
+A hop that resolves neither on the type nor on a type derived from it is refused too: nothing
+else checks expand paths, and the persistence layer may find what this could not.</p>
 </div>
 
 
@@ -363,7 +369,7 @@ A path that does not resolve against the model returns null: that is
 
   <h3 id="Breeze_Core_ExpandPolicy_Reset" data-uid="Breeze.Core.ExpandPolicy.Reset">
   Reset()
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Breeze/breeze-server-v3/blob/master/src/Breeze.Core/ExpandPolicy.cs/#L108"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Breeze/breeze-server-v3/blob/master/src/Breeze.Core/ExpandPolicy.cs/#L127"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Forget every registration, and the resolved rules. Intended for tests.</p>
@@ -390,7 +396,7 @@ A path that does not resolve against the model returns null: that is
 
   <h3 id="Breeze_Core_ExpandPolicy_Validate_System_Type___" data-uid="Breeze.Core.ExpandPolicy.Validate(System.Type[])">
   Validate(params Type[])
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Breeze/breeze-server-v3/blob/master/src/Breeze.Core/ExpandPolicy.cs/#L103"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Breeze/breeze-server-v3/blob/master/src/Breeze.Core/ExpandPolicy.cs/#L122"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Resolve these types' rules now, so a contradiction is reported at startup rather than on
@@ -444,7 +450,7 @@ allow and a deny from the same source.</p>
     <footer class="border-top text-secondary">
       <div class="container-xxl">
         <div class="flex-fill">
-          Breeze Server 8.0.4 - Copyright &copy; IdeaBlade 2012-2026
+          Breeze Server 8.0.5 - Copyright &copy; IdeaBlade 2012-2026
         </div>
       </div>
     </footer>
